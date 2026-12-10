@@ -487,8 +487,28 @@ export default function App() {
       const updated = await api.resetPortfolio(activePortfolio.portfolio_id);
       setPortfolios((prev) => prev.map((p) => (p.portfolio_id === updated.portfolio_id ? updated : p)));
       pushToast(`Cleared & reset "${updated.name}" to ₹10,00,000`, "success");
+      await refreshCore();
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Reset failed";
+      setErrorMsg(msg);
+      pushToast(msg, "error");
+    }
+  }
+
+  async function handleDeletePortfolio() {
+    if (!activePortfolio || portfolios.length <= 1) return;
+    setErrorMsg(null);
+    const removedId = activePortfolio.portfolio_id;
+    const removedName = activePortfolio.name;
+    try {
+      await api.deletePortfolio(removedId);
+      const remaining = portfolios.filter((p) => p.portfolio_id !== removedId);
+      setPortfolios(remaining);
+      setSelectedPortfolioId(remaining[0]?.portfolio_id || "");
+      pushToast(`Deleted portfolio "${removedName}"`, "info");
+      await refreshCore();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Delete failed";
       setErrorMsg(msg);
       pushToast(msg, "error");
     }
@@ -1465,6 +1485,15 @@ export default function App() {
                       >
                         Clear / Reset Portfolio
                       </button>
+                      {portfolios.length > 1 && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary"
+                          onClick={() => void handleDeletePortfolio()}
+                        >
+                          Delete Portfolio
+                        </button>
+                      )}
                     </div>
                   </div>
                   <p>

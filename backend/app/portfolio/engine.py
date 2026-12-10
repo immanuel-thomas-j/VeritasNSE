@@ -134,6 +134,15 @@ class PaperPortfolioEngine:
         log_audit_event("PORTFOLIO_RESET", "PaperPortfolioEngine", "INFO", {"portfolio_id": portfolio_id, "cash_inr": cash_inr})
         return self.get_portfolio(portfolio_id)
 
+    def delete_portfolio(self, portfolio_id: str) -> None:
+        """Delete a virtual paper portfolio and its holdings/transactions."""
+        with db_session() as conn:
+            pf = conn.execute("SELECT * FROM portfolios WHERE portfolio_id = ?", (portfolio_id,)).fetchone()
+            if not pf:
+                raise KeyError(f"Portfolio '{portfolio_id}' not found.")
+            conn.execute("DELETE FROM portfolios WHERE portfolio_id = ?", (portfolio_id,))
+        log_audit_event("PORTFOLIO_DELETED", "PaperPortfolioEngine", "INFO", {"portfolio_id": portfolio_id})
+
     def get_portfolio(self, portfolio_id: str) -> PortfolioState:
         with db_session() as conn:
             pf = conn.execute("SELECT * FROM portfolios WHERE portfolio_id = ?", (portfolio_id,)).fetchone()

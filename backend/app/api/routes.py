@@ -143,6 +143,15 @@ def reset_portfolio(portfolio_id: str) -> PortfolioState:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
+@router.delete("/portfolios/{portfolio_id}", tags=["Portfolio"])
+def delete_portfolio(portfolio_id: str) -> dict[str, str]:
+    try:
+        portfolio_engine.delete_portfolio(portfolio_id)
+        return {"status": "deleted"}
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
 @router.delete("/research", tags=["Research"])
 def clear_research_history() -> dict[str, str]:
     with db_session() as conn:

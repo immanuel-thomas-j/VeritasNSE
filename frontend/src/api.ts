@@ -55,6 +55,10 @@ export const api = {
     request<PortfolioState>(`/portfolios/${encodeURIComponent(portfolioId)}/reset`, {
       method: "POST",
     }),
+  deletePortfolio: (portfolioId: string) =>
+    request<{ status: string }>(`/portfolios/${encodeURIComponent(portfolioId)}`, {
+      method: "DELETE",
+    }),
   clearResearchHistory: () =>
     request<{ status: string }>("/research", { method: "DELETE" }),
   clearShockHistory: () =>
