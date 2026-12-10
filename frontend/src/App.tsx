@@ -228,6 +228,7 @@ export default function App() {
   const [modalRun, setModalRun] = useState<ResearchRunResult | null>(null);
   const [explainLang, setExplainLang] = useState<LangCode>("en");
   const [a11yOpen, setA11yOpen] = useState(false);
+  const [a11yClosing, setA11yClosing] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [wideSpacing, setWideSpacing] = useState(false);
@@ -286,6 +287,14 @@ export default function App() {
     setTimeout(() => {
       setModalOpen(false);
       setModalClosing(false);
+    }, 180);
+  }
+
+  function closeA11yModal() {
+    setA11yClosing(true);
+    setTimeout(() => {
+      setA11yOpen(false);
+      setA11yClosing(false);
     }, 180);
   }
 
@@ -352,19 +361,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = modalOpen ? "hidden" : "";
+    document.body.style.overflow = modalOpen || a11yOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [modalOpen]);
+  }, [modalOpen, a11yOpen]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape" && modalOpen) closeModal();
+      if (e.key === "Escape") {
+        if (modalOpen) closeModal();
+        if (a11yOpen) closeA11yModal();
+      }
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [modalOpen]);
+  }, [modalOpen, a11yOpen]);
 
   useEffect(() => {
     setPricesLoading(true);
@@ -583,7 +595,14 @@ export default function App() {
               className="btn btn-secondary"
               aria-expanded={a11yOpen}
               aria-controls="a11y-panel"
-              onClick={() => setA11yOpen((o) => !o)}
+              onClick={() => {
+                if (a11yOpen) {
+                  closeA11yModal();
+                } else {
+                  setA11yClosing(false);
+                  setA11yOpen(true);
+                }
+              }}
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="4.5" r="2" />
@@ -617,69 +636,6 @@ export default function App() {
           </div>
         </header>
       </div>
-
-      {a11yOpen && (
-        <section
-          id="a11y-panel"
-          role="region"
-          aria-label="Accessibility Options"
-          style={{ maxWidth: "1440px", margin: "0.75rem auto 0", padding: "0 1.5rem" }}
-        >
-          <div className="card" style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center", justifyContent: "space-between" }}>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
-              <strong>Accessibility (WCAG 2.2 AA):</strong>
-              <button
-                type="button"
-                className={`btn ${highContrast ? "" : "btn-secondary"}`}
-                aria-pressed={highContrast}
-                onClick={() => setHighContrast((v) => !v)}
-              >
-                High Contrast: {highContrast ? "On" : "Off"}
-              </button>
-              <button
-                type="button"
-                className={`btn ${reducedMotion ? "" : "btn-secondary"}`}
-                aria-pressed={reducedMotion}
-                onClick={() => setReducedMotion((v) => !v)}
-              >
-                Reduced Motion: {reducedMotion ? "On" : "Off"}
-              </button>
-              <button
-                type="button"
-                className={`btn ${wideSpacing ? "" : "btn-secondary"}`}
-                aria-pressed={wideSpacing}
-                onClick={() => setWideSpacing((v) => !v)}
-              >
-                Wide Spacing: {wideSpacing ? "On" : "Off"}
-              </button>
-              <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
-                <label htmlFor="a11y-font-size" style={{ margin: 0 }}>Text Size:</label>
-                <select
-                  id="a11y-font-size"
-                  value={fontScale}
-                  onChange={(e) => setFontScale(e.target.value as "16px" | "18px" | "20px")}
-                  style={{ width: "auto" }}
-                >
-                  <option value="16px">Default (16px)</option>
-                  <option value="18px">Large (18px)</option>
-                  <option value="20px">Extra Large (20px)</option>
-                </select>
-              </div>
-            </div>
-            <button
-              type="button"
-              className="btn btn-secondary btn-icon"
-              aria-label="Close accessibility panel"
-              onClick={() => setA11yOpen(false)}
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-          </div>
-        </section>
-      )}
 
       <div className={viewMode === "terminal" ? "terminal-shell" : ""}>
         {viewMode === "terminal" && (
@@ -1842,6 +1798,122 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {a11yOpen && (
+        <div
+          className={`modal-backdrop ${a11yClosing ? "closing" : ""}`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeA11yModal();
+          }}
+        >
+          <div
+            id="a11y-panel"
+            className={`modal-panel ${a11yClosing ? "closing" : ""}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="a11y-modal-title"
+            style={{ maxWidth: "560px" }}
+          >
+            <div className="modal-header">
+              <div>
+                <h2 id="a11y-modal-title" style={{ margin: 0 }}>Accessibility Settings</h2>
+                <span className="muted" style={{ fontSize: "0.84rem" }}>
+                  WCAG 2.2 AA display, motion &amp; readability preferences
+                </span>
+              </div>
+              <button type="button" className="btn btn-secondary btn-icon" onClick={closeA11yModal} aria-label="Close accessibility modal">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+              <div className="ticker-card-head" style={{ alignItems: "center" }}>
+                <div>
+                  <strong>High Contrast Mode</strong>
+                  <div className="muted" style={{ fontSize: "0.82rem" }}>Pure black ink, white surfaces, and 2px borders</div>
+                </div>
+                <button
+                  type="button"
+                  className={`btn ${highContrast ? "" : "btn-secondary"}`}
+                  aria-pressed={highContrast}
+                  onClick={() => setHighContrast((v) => !v)}
+                >
+                  {highContrast ? "On" : "Off"}
+                </button>
+              </div>
+
+              <div className="ticker-card-head" style={{ alignItems: "center" }}>
+                <div>
+                  <strong>Reduced Motion</strong>
+                  <div className="muted" style={{ fontSize: "0.82rem" }}>Disables modal, toast, and shimmer animations</div>
+                </div>
+                <button
+                  type="button"
+                  className={`btn ${reducedMotion ? "" : "btn-secondary"}`}
+                  aria-pressed={reducedMotion}
+                  onClick={() => setReducedMotion((v) => !v)}
+                >
+                  {reducedMotion ? "On" : "Off"}
+                </button>
+              </div>
+
+              <div className="ticker-card-head" style={{ alignItems: "center" }}>
+                <div>
+                  <strong>Wide Text Spacing</strong>
+                  <div className="muted" style={{ fontSize: "0.82rem" }}>Increases letter, word, and line spacing</div>
+                </div>
+                <button
+                  type="button"
+                  className={`btn ${wideSpacing ? "" : "btn-secondary"}`}
+                  aria-pressed={wideSpacing}
+                  onClick={() => setWideSpacing((v) => !v)}
+                >
+                  {wideSpacing ? "On" : "Off"}
+                </button>
+              </div>
+
+              <div className="ticker-card-head" style={{ alignItems: "center" }}>
+                <div>
+                  <label htmlFor="a11y-font-size" style={{ margin: 0, color: "var(--text)" }}>Text Size Scale</label>
+                  <div className="muted" style={{ fontSize: "0.82rem" }}>Adjusts base typography across all screens</div>
+                </div>
+                <select
+                  id="a11y-font-size"
+                  value={fontScale}
+                  onChange={(e) => setFontScale(e.target.value as "16px" | "18px" | "20px")}
+                  style={{ width: "auto", minWidth: "160px" }}
+                >
+                  <option value="16px">Default (16px)</option>
+                  <option value="18px">Large (18px)</option>
+                  <option value="20px">Extra Large (20px)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1.35rem", paddingTop: "0.9rem", borderTop: "1px solid var(--border)", gap: "0.5rem", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setHighContrast(false);
+                  setReducedMotion(false);
+                  setWideSpacing(false);
+                  setFontScale("16px");
+                  pushToast("Accessibility settings reset to defaults", "info");
+                }}
+              >
+                Reset Defaults
+              </button>
+              <button type="button" className="btn" onClick={closeA11yModal}>
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {modalOpen && modalRun && (
         <div
