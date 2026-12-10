@@ -10,7 +10,7 @@
 [![SQLite](https://img.shields.io/badge/Database-SQLite%20WAL%20+%20Audit%20Logs-0F766E?style=flat-square&logo=sqlite&logoColor=white)](https://sqlite.org)
 [![Vite](https://img.shields.io/badge/Build%20Tool-Vite%205-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
 [![Accessibility](https://img.shields.io/badge/A11y-WCAG%202.2%20AA%20+%2010%20Languages-15803D?style=flat-square)](#accessibility--regional-languages)
-[![Tests](https://img.shields.io/badge/Tests-12%20Pytest%20+%20Playwright%2FAxe-0F766E?style=flat-square)](#testing)
+[![Tests](https://img.shields.io/badge/Tests-19%20Pytest%20+%20Playwright%2FAxe-0F766E?style=flat-square)](#testing)
 
 **Find the signal. Ignore the noise.**  
 10-Role Multi-Agent Debate · Passage-Level Citations · Prompt-Injection & Rumour Shield · Calibrated Probabilistic Forecasts · Live Market Shock Lab · Virtual INR Paper Portfolio
@@ -108,7 +108,7 @@ Open **http://127.0.0.1:8000** (UI) or **http://127.0.0.1:8000/docs** (OpenAPI /
 ## Testing
 
 ```powershell
-# Backend unit, API, financial, and adversarial security tests (12 passed)
+# Backend unit, API, financial, efficiency, accessibility, and adversarial security tests (19 passed)
 .\.venv\Scripts\python.exe -m pytest backend\tests -v
 
 # Linting
@@ -127,7 +127,8 @@ npx playwright test
 - [docs/HACKATHON_COMPLIANCE.md](docs/HACKATHON_COMPLIANCE.md) — 8-requirement + Market Shock compliance matrix
 - [docs/FEATURE_MATRIX.md](docs/FEATURE_MATRIX.md) & [docs/feature-manifest.json](docs/feature-manifest.json) — Feature-to-code/API/test mapping
 - [docs/API_REFERENCE.md](docs/API_REFERENCE.md) — Complete REST API inventory
-- [docs/SECURITY.md](docs/SECURITY.md) & [docs/TESTING.md](docs/TESTING.md) — Security architecture & test guide
+- [SECURITY.md](SECURITY.md) & [docs/SECURITY.md](docs/SECURITY.md) & [docs/TESTING.md](docs/TESTING.md) — Security policy, architecture & test guide
+- [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) — WCAG 2.2 AA & 10-language accessibility statement
 - [docs/REPOSITORY_RESEARCH.md](docs/REPOSITORY_RESEARCH.md), [docs/COMPETITIVE_GAP_ANALYSIS.md](docs/COMPETITIVE_GAP_ANALYSIS.md), [docs/ARCHITECTURE_DECISIONS.md](docs/ARCHITECTURE_DECISIONS.md)
 
 ---

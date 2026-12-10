@@ -112,3 +112,44 @@ def test_market_shock_real_fake_and_poisoned(client):
     assert d_p["injection_detected"] is True
     assert d_p["trust_status"] == "QUARANTINED_POISONED"
     assert d_p["after_probability"] < 0.90
+
+
+def test_security_headers_xss_and_rate_limiter(client):
+    from app.security.auth import RateLimiter
+    from app.security.sanitizer import sanitize_text
+
+    # 1. HTTP security headers on responses
+    resp = client.get("/health")
+    assert resp.headers.get("X-Content-Type-Options") == "nosniff"
+    assert resp.headers.get("X-Frame-Options") == "DENY"
+    assert resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
+
+    # 2. XSS script stripping
+    cleaned = sanitize_text('Hello <script>alert("xss")</script> <b>World</b>')
+    assert "<script>" not in cleaned
+    assert "[REMOVED_SCRIPT]" in cleaned
+
+    # 3. Sliding-window rate limiter enforcement
+    limiter = RateLimiter(max_requests_per_minute=2)
+    assert limiter.check("10.0.0.1") is True
+    assert limiter.check("10.0.0.1") is True
+    assert limiter.check("10.0.0.1") is False
+
+
+def test_upload_endpoint_auth_and_file_rejection(client):
+    # Unauthenticated upload must fail with 401
+    r_no_auth = client.post(
+        "/api/v1/shocks/upload",
+        data={"ticker": "TCS.NS", "shock_type": "POISONED_DOCUMENT", "title": "Test"},
+        files={"file": ("note.txt", b"Test note", "text/plain")},
+    )
+    assert r_no_auth.status_code == 401
+
+    # Authenticated .exe upload must fail with 400
+    r_bad_ext = client.post(
+        "/api/v1/shocks/upload",
+        headers={"X-API-Key": "test-secret-key"},
+        data={"ticker": "TCS.NS", "shock_type": "POISONED_DOCUMENT", "title": "Bad"},
+        files={"file": ("malware.exe", b"MZ...", "application/octet-stream")},
+    )
+    assert r_bad_ext.status_code == 400

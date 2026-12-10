@@ -9,7 +9,7 @@ This report provides verifiable, evidence-backed documentation for automated and
 | **A. Code Quality** | Modular separation across `backend/app/{agents,api,db,fixtures,forecasting,portfolio,providers,retrieval,security,shock}` and `frontend/src/`; Pydantic v2 schemas (`schemas.py`); centralized FastAPI error handling. | `ruff check backend/app backend/tests` (0 errors); `npx tsc --noEmit` (0 errors). |
 | **B. Security** | Prompt-injection & hype scanner (`sanitizer.py`), untrusted-data delimiters, per-agent tool allowlists (`AGENT_TOOL_ALLOWLISTS`), upload validation, `X-API-Key` auth (`auth.py`), rate limiting, security headers, `audit_logs` table. | `backend/tests/test_security_adversarial.py` (5/5 passed) + `tests/security/promptfooconfig.yaml`. |
 | **C. Efficiency** | Parallel analyst & debate fan-out via `asyncio.gather`, TTL price cache, indexed SQLite WAL tables, bounded timeouts (`12.0s`), token budgets (`16000`). | Live HTTP `POST /api/v1/research` completed in **114 ms** in `EVAL_MODE=true`. |
-| **D. Testing** | Unit, API, workflow, financial math, security/adversarial, and E2E/axe-core test suites. | `pytest backend/tests -v`: **12/12 passed in 0.95s**. |
+| **D. Testing** | Unit, API, workflow, financial math, efficiency, accessibility, security/adversarial, and E2E/axe-core test suites. | `pytest backend/tests -v`: **19/19 passed in 1.19s**. |
 | **E. Accessibility** | WCAG 2.2 AA targeted React UI: skip link, semantic landmarks (`header`, `nav`, `main`, `article`), ARIA live status, keyboard-focusable tabs (`:focus-visible`), accessible SVG `<title>`, form `<label>`s. | Verified in `frontend/src/App.tsx`, `frontend/src/styles.css`, and `frontend/tests/e2e.spec.ts`. |
 | **F. Problem Alignment** | All 8 mandatory requirements + Market Shock mapped to code, endpoints, and tests. | `docs/FEATURE_MATRIX.md`, `docs/HACKATHON_COMPLIANCE.md`, `docs/feature-manifest.json`. |
 
@@ -43,7 +43,7 @@ See [HACKATHON_COMPLIANCE.md](HACKATHON_COMPLIANCE.md) and [feature-manifest.jso
 
 ## 6. Test Execution Results (Observed)
 
-- **`pytest backend/tests -v`**: **12 passed, 0 failed** in `0.95s` (`test_health_and_openapi`, `test_company_search_and_detail`, `test_full_multi_agent_research_workflow`, `test_sources_status_and_calibration`, `test_technical_indicators_deterministic`, `test_brier_and_log_loss_math`, `test_paper_portfolio_lifecycle_and_limits`, `test_prompt_injection_and_rumour_detection`, `test_upload_validation`, `test_auth_on_protected_endpoints`, `test_judge_abstains_when_insufficient_trusted_evidence`, `test_market_shock_real_fake_and_poisoned`).
+- **`pytest backend/tests -v`**: **19 passed, 0 failed** in `1.19s` across 5 test modules (`test_accessibility_compliance.py`, `test_api_and_workflow.py`, `test_efficiency_and_retrieval.py`, `test_financial_and_portfolio.py`, `test_security_adversarial.py`).
 - **`ruff check backend/app backend/tests`**: **All checks passed** (0 errors).
 - **`npx tsc --noEmit`** (in `frontend/`): **0 TypeScript errors**.
 - **Live HTTP Smoke Check** (`uvicorn app.main:app --port 8011`):
