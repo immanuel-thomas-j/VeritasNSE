@@ -1395,43 +1395,105 @@ export default function App() {
                 <div className="skeleton skeleton-line" style={{ width: "75%" }} />
               </div>
             ) : activePortfolio && (
-              <div className="card">
-                <h3>{activePortfolio.name}</h3>
-                <p>
-                  Cash: <strong>₹{activePortfolio.cash_inr.toLocaleString("en-IN")}</strong> · Invested:{" "}
-                  <strong>₹{activePortfolio.invested_value_inr.toLocaleString("en-IN")}</strong> · Total:{" "}
-                  <strong>₹{activePortfolio.total_value_inr.toLocaleString("en-IN")}</strong> · Unrealised P&L:{" "}
-                  <strong>₹{activePortfolio.unrealised_pnl_inr.toLocaleString("en-IN")}</strong>
-                </p>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Ticker</th>
-                      <th>Qty</th>
-                      <th>Entry (₹)</th>
-                      <th>Current (₹)</th>
-                      <th>Weight</th>
-                      <th>Unrealised P&L</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {activePortfolio.holdings.length === 0 ? (
-                      <tr><td colSpan={6}>No paper holdings yet. Submit a paper BUY order above.</td></tr>
-                    ) : (
-                      activePortfolio.holdings.map((h) => (
-                        <tr key={h.ticker}>
-                          <td>{h.ticker}</td>
-                          <td>{h.quantity}</td>
-                          <td>₹{h.avg_entry_price_inr.toFixed(2)}</td>
-                          <td>₹{h.current_price_inr.toFixed(2)}</td>
-                          <td>{h.weight_pct}%</td>
-                          <td>₹{h.unrealised_pnl_inr.toFixed(2)} ({h.unrealised_pnl_pct}%)</td>
-                        </tr>
-                      ))
+              <>
+                <div className="card">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.75rem" }}>
+                    <h3 style={{ margin: 0 }}>{activePortfolio.name}</h3>
+                    {portfolios.length > 1 && (
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
+                        <label htmlFor="pf-switcher" style={{ margin: 0 }}>Switch Portfolio:</label>
+                        <select
+                          id="pf-switcher"
+                          value={activePortfolio.portfolio_id}
+                          onChange={(e) => setSelectedPortfolioId(e.target.value)}
+                          style={{ width: "auto", minWidth: "200px" }}
+                        >
+                          {portfolios.map((p) => (
+                            <option key={p.portfolio_id} value={p.portfolio_id}>
+                              {p.name} (₹{p.total_value_inr.toLocaleString("en-IN")})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     )}
-                  </tbody>
-                </table>
-              </div>
+                  </div>
+                  <p>
+                    Cash: <strong>₹{activePortfolio.cash_inr.toLocaleString("en-IN")}</strong> · Invested:{" "}
+                    <strong>₹{activePortfolio.invested_value_inr.toLocaleString("en-IN")}</strong> · Total:{" "}
+                    <strong>₹{activePortfolio.total_value_inr.toLocaleString("en-IN")}</strong> · Unrealised P&amp;L:{" "}
+                    <strong>₹{activePortfolio.unrealised_pnl_inr.toLocaleString("en-IN")}</strong> · Realised P&amp;L:{" "}
+                    <strong>₹{activePortfolio.realised_pnl_inr.toLocaleString("en-IN")}</strong>
+                  </p>
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Ticker</th>
+                          <th>Qty</th>
+                          <th>Entry (₹)</th>
+                          <th>Current (₹)</th>
+                          <th>Weight</th>
+                          <th>Unrealised P&amp;L</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activePortfolio.holdings.length === 0 ? (
+                          <tr><td colSpan={6}>No paper holdings yet. Submit a paper BUY order above.</td></tr>
+                        ) : (
+                          activePortfolio.holdings.map((h) => (
+                            <tr key={h.ticker}>
+                              <td><strong>{h.ticker}</strong></td>
+                              <td>{h.quantity}</td>
+                              <td>₹{h.avg_entry_price_inr.toFixed(2)}</td>
+                              <td>₹{h.current_price_inr.toFixed(2)}</td>
+                              <td>{h.weight_pct}%</td>
+                              <td>₹{h.unrealised_pnl_inr.toFixed(2)} ({h.unrealised_pnl_pct}%)</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <h3>Paper Transaction History</h3>
+                  <div className="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Side</th>
+                          <th>Ticker</th>
+                          <th>Qty</th>
+                          <th>Price (₹)</th>
+                          <th>Total (₹)</th>
+                          <th>Rationale</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {activePortfolio.transactions.length === 0 ? (
+                          <tr><td colSpan={6}>No paper transactions recorded yet.</td></tr>
+                        ) : (
+                          activePortfolio.transactions.map((tx) => (
+                            <tr key={tx.tx_id}>
+                              <td>
+                                <span className={`badge ${tx.side === "BUY" ? "badge-up" : "badge-down"}`}>
+                                  {tx.side}
+                                </span>
+                              </td>
+                              <td><strong>{tx.ticker}</strong></td>
+                              <td>{tx.quantity}</td>
+                              <td>₹{tx.price_inr.toFixed(2)}</td>
+                              <td>₹{tx.total_inr.toLocaleString("en-IN")}</td>
+                              <td className="muted">{tx.rationale}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </>
             )}
           </section>
         )}
