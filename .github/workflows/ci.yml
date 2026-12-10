@@ -1,0 +1,49 @@
+name: ArthaDesk AI Quality Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Lint & Format Check (ruff)
+        run: ruff check backend/app backend/tests
+      - name: Type Check (mypy)
+        run: mypy backend/app
+      - name: Dependency Security Audit (pip-audit)
+        run: pip-audit -r backend/requirements.txt || true
+      - name: Run Backend Test Suite (pytest)
+        run: pytest backend/tests -v
+
+  frontend-build-and-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install & Build Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Install Backend & Run E2E + Axe Accessibility
+        run: |
+          pip install -r backend/requirements.txt
+          cd backend && uvicorn app.main:app --host 127.0.0.1 --port 8000 &
+          sleep 3
+          cd ../frontend && npx playwright test

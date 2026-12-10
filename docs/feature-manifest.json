@@ -1,0 +1,98 @@
+{
+  "project": "ArthaDesk AI",
+  "hackathon": "PROMPTWAVES 2026",
+  "version": "1.0.0",
+  "eval_mode_supported": true,
+  "features": [
+    {
+      "id": "F-01",
+      "name": "Indian Equity Data & Search",
+      "requirement": "Req 1: Research companies using filings, prices, news, and sentiment",
+      "module": "backend/app/providers/market_data.py",
+      "endpoint": "GET /api/v1/companies",
+      "test_file": "backend/tests/test_api_and_workflow.py",
+      "verification_method": "pytest + OpenAPI + Playwright",
+      "status": "implemented"
+    },
+    {
+      "id": "F-02",
+      "name": "Hybrid Evidence Retrieval & Passage Citations",
+      "requirement": "Req 4: Cite every factual claim with original document and passage",
+      "module": "backend/app/retrieval/hybrid.py",
+      "endpoint": "GET /api/v1/research/{run_id}/evidence",
+      "test_file": "backend/tests/test_api_and_workflow.py",
+      "verification_method": "pytest",
+      "status": "implemented"
+    },
+    {
+      "id": "F-03",
+      "name": "10-Role Multi-Agent Debate",
+      "requirement": "Req 2: Use at least three agents with different viewpoints to debate",
+      "module": "backend/app/agents/orchestrator.py",
+      "endpoint": "POST /api/v1/research",
+      "test_file": "backend/tests/test_api_and_workflow.py",
+      "verification_method": "pytest + Playwright",
+      "status": "implemented"
+    },
+    {
+      "id": "F-04",
+      "name": "Calibrated Probabilistic Forecasting",
+      "requirement": "Req 3: Commit to forecasts with explicit probabilities and time horizons",
+      "module": "backend/app/forecasting/calibration.py",
+      "endpoint": "GET /api/v1/calibration",
+      "test_file": "backend/tests/test_financial_and_portfolio.py",
+      "verification_method": "pytest",
+      "status": "implemented"
+    },
+    {
+      "id": "F-05",
+      "name": "Rumour, Hype & Prompt-Injection Defense",
+      "requirement": "Req 5: Reject rumours, coordinated hype, fake news, and malicious instructions",
+      "module": "backend/app/security/sanitizer.py",
+      "endpoint": "POST /api/v1/shocks/upload",
+      "test_file": "backend/tests/test_security_adversarial.py",
+      "verification_method": "pytest + promptfooconfig.yaml",
+      "status": "implemented"
+    },
+    {
+      "id": "F-06",
+      "name": "Risk-Controlled Virtual INR Paper Portfolio",
+      "requirement": "Req 6 & 8: Manage risk-controlled paper portfolio with paper-trading-only guardrails",
+      "module": "backend/app/portfolio/engine.py",
+      "endpoint": "POST /api/v1/portfolios/{portfolio_id}/trade",
+      "test_file": "backend/tests/test_financial_and_portfolio.py",
+      "verification_method": "pytest + Playwright",
+      "status": "implemented"
+    },
+    {
+      "id": "F-07",
+      "name": "Simple-Language Retail Explanations & Disclosures",
+      "requirement": "Req 7 & 8: Explain findings simply with educational guardrails",
+      "module": "backend/app/agents/debate.py",
+      "endpoint": "GET /api/v1/research/{run_id}/forecast",
+      "test_file": "backend/tests/test_api_and_workflow.py",
+      "verification_method": "pytest + Playwright",
+      "status": "implemented"
+    },
+    {
+      "id": "F-08",
+      "name": "Live Market Shock Injection & Comparison",
+      "requirement": "Market Shock: Introduce new information and rerun analysis",
+      "module": "backend/app/shock/engine.py",
+      "endpoint": "POST /api/v1/shocks",
+      "test_file": "backend/tests/test_security_adversarial.py",
+      "verification_method": "pytest + Playwright",
+      "status": "implemented"
+    },
+    {
+      "id": "F-09",
+      "name": "WCAG 2.2 AA Financial Research Terminal",
+      "requirement": "Evaluation Parameter E: Accessibility",
+      "module": "frontend/src/App.tsx",
+      "endpoint": "GET /",
+      "test_file": "frontend/tests/e2e.spec.ts",
+      "verification_method": "Playwright + @axe-core/playwright",
+      "status": "implemented"
+    }
+  ]
+}
