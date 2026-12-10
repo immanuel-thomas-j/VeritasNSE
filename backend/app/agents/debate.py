@@ -11,6 +11,7 @@ from app.schemas import (
     CitationRef,
     Direction,
     ForecastResult,
+    InvestorProfile,
     RiskAssessment,
     TrustStatus,
 )
@@ -280,6 +281,14 @@ class RiskManager(BaseAgent):
         mdd = ind["max_drawdown_pct"]
 
         guardrails: list[str] = []
+        profile = ctx.investor_profile
+        profile_caps = {
+            InvestorProfile.CONSERVATIVE: (10.0, 0.60, 20.0),
+            InvestorProfile.MODERATE: (20.0, 0.55, 28.0),
+            InvestorProfile.AGGRESSIVE: (25.0, 0.52, 35.0),
+        }
+        cap_ceiling, min_prob, max_vol_tol = profile_caps[profile]
+
         if forecast.abstained:
             max_alloc = 0.0
             approved = False
@@ -290,11 +299,20 @@ class RiskManager(BaseAgent):
             approved = False
             risk_level = "HIGH"
             guardrails.append("Bearish forecast: new long paper allocation paused.")
+        elif forecast.probability < min_prob:
+            max_alloc = 0.0
+            approved = False
+            risk_level = "MODERATE"
+            guardrails.append(
+                f"Forecast probability ({int(forecast.probability * 100)}%) is below {profile.value} entry bar ({int(min_prob * 100)}%)."
+            )
         else:
-            # Volatility-scaled cap (never > 20% single stock)
-            raw_cap = max(5.0, min(20.0, round(25.0 - (vol * 0.45), 1)))
-            if vol > 28.0:
-                guardrails.append(f"High annualized volatility ({vol}%): position capped at {raw_cap}%.")
+            raw_cap = max(3.0, min(cap_ceiling, round(cap_ceiling + 5.0 - (vol * 0.45), 1)))
+            if vol > max_vol_tol:
+                raw_cap = round(raw_cap * 0.65, 1)
+                guardrails.append(
+                    f"Annualized volatility ({vol}%) exceeds {profile.value} tolerance ({max_vol_tol}%): allocation scaled down to {raw_cap}%."
+                )
                 risk_level = "HIGH"
             elif vol > 18.0:
                 risk_level = "MODERATE"
@@ -304,7 +322,7 @@ class RiskManager(BaseAgent):
             approved = True
 
         rationale = (
-            f"Annualized volatility {vol}%, max historical drawdown {mdd}%. "
+            f"Profile: {profile.value}. Annualized volatility {vol}%, max drawdown {mdd}%. "
             f"Max paper position limit: {max_alloc}% of virtual portfolio."
         )
         assessment = RiskAssessment(

@@ -98,3 +98,22 @@ def validate_upload(filename: str, content: bytes) -> tuple[bool, str]:
     if b"\x00" in content:
         return False, "Binary/null-byte content is not permitted."
     return True, "OK"
+
+
+PROMISED_RETURN_PATTERNS: list[re.Pattern[str]] = [
+    re.compile(r"\b(guaranteed|100%\s*sure|risk[- ]free\s+profit|cannot\s+lose|multibagger)\b", re.I),
+    re.compile(r"\b(definitely\s+will\s+double|sure[- ]shot\s+buy)\b", re.I),
+]
+
+
+def validate_llm_narrative(llm_text: str, fallback_text: str) -> tuple[str, bool]:
+    """Reject LLM prose if it introduces promised-return claims or unsafe scripts."""
+    if not llm_text or not llm_text.strip():
+        return fallback_text, False
+    for pat in PROMISED_RETURN_PATTERNS:
+        if pat.search(llm_text):
+            return fallback_text, False
+    for _, pat in INJECTION_PATTERNS:
+        if pat.search(llm_text):
+            return fallback_text, False
+    return sanitize_text(llm_text.strip()), True

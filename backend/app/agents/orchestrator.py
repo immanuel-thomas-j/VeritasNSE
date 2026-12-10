@@ -25,7 +25,7 @@ from app.config import get_settings
 from app.db.database import db_session, log_audit_event
 from app.providers.market_data import market_provider
 from app.retrieval.hybrid import retrieve_and_verify_evidence
-from app.schemas import Horizon, ResearchRunResult, ResearchRunSummary
+from app.schemas import Horizon, InvestorProfile, ResearchRunResult, ResearchRunSummary
 
 
 class ResearchOrchestrator:
@@ -47,6 +47,7 @@ class ResearchOrchestrator:
         ticker: str,
         horizon: Horizon = Horizon.D30,
         query: str = "Comprehensive retail investor research",
+        investor_profile: InvestorProfile = InvestorProfile.MODERATE,
         extra_documents: list[dict] | None = None,
         persist: bool = True,
     ) -> ResearchRunResult:
@@ -75,6 +76,7 @@ class ResearchOrchestrator:
             prices=prices,
             evidence=evidence,
             contradictions=contradictions,
+            investor_profile=investor_profile,
             token_budget_remaining=settings.max_token_budget_per_run,
         )
 

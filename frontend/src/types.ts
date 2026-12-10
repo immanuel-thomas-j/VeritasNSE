@@ -1,5 +1,6 @@
 export type Direction = "UP" | "DOWN" | "NEUTRAL" | "ABSTAIN";
 export type Horizon = "7d" | "30d" | "90d";
+export type InvestorProfile = "CONSERVATIVE" | "MODERATE" | "AGGRESSIVE";
 export type TrustStatus = "TRUSTED" | "UNVERIFIED" | "SUSPICIOUS" | "QUARANTINED_POISONED";
 export type DataFreshnessStatus = "LIVE" | "DELAYED" | "HISTORICAL" | "SIMULATION_FIXTURE";
 export type ShockType = "REAL_SHOCK" | "FAKE_SHOCK" | "POISONED_DOCUMENT";
@@ -231,6 +232,15 @@ export interface DataSourceStatusItem {
   latency_ms: number;
   last_checked_at: string;
   notes: string;
+}
+
+export interface AskDeskResponse {
+  run_id: string;
+  ticker: string;
+  refused: boolean;
+  answer: string;
+  citations: CitationRef[];
+  educational_disclaimer: string;
 }
 
 export interface CalibrationReport {

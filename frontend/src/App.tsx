@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { api } from "./api";
 import type {
+  AskDeskResponse,
   CalibrationReport,
   CompanyInfo,
   DataSourceStatusItem,
   Horizon,
+  InvestorProfile,
   PortfolioState,
   PricePoint,
   ResearchRunResult,
@@ -190,7 +192,11 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTicker, setSelectedTicker] = useState("RELIANCE.NS");
   const [horizon, setHorizon] = useState<Horizon>("30d");
+  const [investorProfile, setInvestorProfile] = useState<InvestorProfile>("MODERATE");
   const [researchQuery, setResearchQuery] = useState("Evaluate earnings quality, macro sensitivity, and 30d outlook");
+  const [askQuestion, setAskQuestion] = useState("");
+  const [askAnswer, setAskAnswer] = useState<AskDeskResponse | null>(null);
+  const [askLoading, setAskLoading] = useState(false);
   const [companyPrices, setCompanyPrices] = useState<PricePoint[]>([]);
   const [currentRun, setCurrentRun] = useState<ResearchRunResult | null>(null);
   const [history, setHistory] = useState<ResearchRunSummary[]>([]);
@@ -407,8 +413,9 @@ export default function App() {
     setErrorMsg(null);
     pushToast(`Running 10-agent research for ${t}...`, "info");
     try {
-      const res = await api.startResearch(t, horizon, researchQuery);
+      const res = await api.startResearch(t, horizon, researchQuery, investorProfile);
       setCurrentRun(res);
+      setAskAnswer(null);
       setSelectedTicker(res.ticker);
       if (openQuickModal) {
         setModalRun(res);
@@ -423,6 +430,21 @@ export default function App() {
       pushToast(msg, "error");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleAskDesk(e: React.FormEvent) {
+    e.preventDefault();
+    if (!currentRun || !askQuestion.trim()) return;
+    setAskLoading(true);
+    try {
+      const resp = await api.askDesk(currentRun.run_id, askQuestion.trim());
+      setAskAnswer(resp);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Ask VeritasNSE failed";
+      pushToast(msg, "error");
+    } finally {
+      setAskLoading(false);
     }
   }
 
@@ -1036,25 +1058,37 @@ export default function App() {
                     <option value="90d">90 Days</option>
                   </select>
                 </div>
-                <div style={{ display: "flex", alignItems: "flex-end" }}>
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={loading}
-                    onClick={() => void handleRunResearch()}
-                    style={{ width: "100%" }}
+                <div>
+                  <label htmlFor="res-profile">Investor Risk Profile</label>
+                  <select
+                    id="res-profile"
+                    value={investorProfile}
+                    onChange={(e) => setInvestorProfile(e.target.value as InvestorProfile)}
                   >
-                    {loading ? "Running 10 Agents..." : "Run Multi-Agent Research"}
-                  </button>
+                    <option value="CONSERVATIVE">Conservative (10% max cap)</option>
+                    <option value="MODERATE">Moderate (20% max cap)</option>
+                    <option value="AGGRESSIVE">Aggressive (25% max cap)</option>
+                  </select>
                 </div>
               </div>
-              <div style={{ marginTop: "0.75rem" }}>
-                <label htmlFor="res-query">Research Focus</label>
-                <input
-                  id="res-query"
-                  value={researchQuery}
-                  onChange={(e) => setResearchQuery(e.target.value)}
-                />
+              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "flex-end", marginTop: "0.75rem" }}>
+                <div style={{ flex: "1 1 300px" }}>
+                  <label htmlFor="res-query">Research Focus</label>
+                  <input
+                    id="res-query"
+                    value={researchQuery}
+                    onChange={(e) => setResearchQuery(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={loading}
+                  onClick={() => void handleRunResearch()}
+                >
+                  {loading ? <span className="spinner" /> : null}
+                  {loading ? "Running 10 Agents..." : "Run Multi-Agent Research"}
+                </button>
               </div>
             </div>
 
@@ -1119,6 +1153,34 @@ export default function App() {
                 <p className="muted" style={{ fontSize: "0.85rem" }}>
                   Run ID: {currentRun.run_id} · Duration: {currentRun.total_duration_ms} ms · Tokens: {currentRun.total_tokens_used}
                 </p>
+
+                <div style={{ marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--border)" }}>
+                  <h4 style={{ margin: "0 0 0.5rem" }}>Ask VeritasNSE (Grounded Q&amp;A)</h4>
+                  <form onSubmit={handleAskDesk} style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+                    <label htmlFor="ask-desk-input" className="sr-only">Ask a question about {currentRun.ticker}</label>
+                    <input
+                      id="ask-desk-input"
+                      value={askQuestion}
+                      onChange={(e) => setAskQuestion(e.target.value)}
+                      placeholder={`Ask about ${currentRun.ticker} filings, ROE, risks...`}
+                      style={{ flex: "1 1 260px" }}
+                    />
+                    <button type="submit" className="btn btn-secondary" disabled={askLoading}>
+                      {askLoading ? "Checking..." : "Ask Desk"}
+                    </button>
+                  </form>
+                  {askAnswer && (
+                    <div className="card" style={{ marginTop: "0.75rem", marginBottom: 0, background: "var(--surface-alt)" }}>
+                      <p style={{ margin: "0 0 0.4rem" }}>
+                        {askAnswer.refused ? <span className="badge badge-warn" style={{ marginRight: "0.4rem" }}>Guardrail</span> : null}
+                        {askAnswer.answer}
+                      </p>
+                      <p className="muted" style={{ margin: 0, fontSize: "0.8rem" }}>
+                        Citations: {askAnswer.citations.map((c) => c.passage_id).join(", ") || "None"}
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </section>

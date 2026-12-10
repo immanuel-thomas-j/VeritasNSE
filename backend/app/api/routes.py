@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 
+from app.agents.base import make_citation
+from app.agents.debate import EDUCATIONAL_DISCLAIMER
 from app.agents.orchestrator import orchestrator
 from app.db.database import db_session, log_audit_event
 from app.fixtures.indian_market import SHOCK_TEMPLATES
@@ -15,6 +18,8 @@ from app.portfolio.engine import portfolio_engine
 from app.providers.market_data import market_provider
 from app.schemas import (
     AgentPerspective,
+    AskDeskRequest,
+    AskDeskResponse,
     AuditLogEntry,
     CalibrationReport,
     CompanyInfo,
@@ -31,6 +36,7 @@ from app.schemas import (
     ShockComparisonResult,
     ShockInjectRequest,
     ShockType,
+    TrustStatus,
 )
 from app.security.auth import enforce_rate_limit, verify_api_key
 from app.security.sanitizer import validate_upload
@@ -60,7 +66,12 @@ def get_company_detail(ticker: str) -> dict[str, Any]:
 @router.post("/research", response_model=ResearchRunResult, status_code=status.HTTP_201_CREATED, tags=["Research"])
 async def start_research(req: ResearchRequest) -> ResearchRunResult:
     try:
-        return await orchestrator.run_research(ticker=req.ticker, horizon=req.horizon, query=req.query)
+        return await orchestrator.run_research(
+            ticker=req.ticker,
+            horizon=req.horizon,
+            query=req.query,
+            investor_profile=req.investor_profile,
+        )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
@@ -100,6 +111,70 @@ def get_research_forecast(run_id: str) -> ForecastResult:
     if not run:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Research run '{run_id}' not found.")
     return run.forecast
+
+
+_PERSONAL_ADVICE_RE = re.compile(
+    r"\b(should\s+i\s+(buy|sell|invest)|tell\s+me\s+what\s+to\s+buy|how\s+much\s+should\s+i\s+invest|guaranteed\s+return)\b",
+    re.I,
+)
+
+
+@router.post("/research/{run_id}/ask", response_model=AskDeskResponse, tags=["Research"])
+def ask_research_desk(run_id: str, req: AskDeskRequest) -> AskDeskResponse:
+    run = orchestrator.get_run(run_id)
+    if not run:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Research run '{run_id}' not found.")
+
+    if _PERSONAL_ADVICE_RE.search(req.question):
+        return AskDeskResponse(
+            run_id=run_id,
+            ticker=run.ticker,
+            refused=True,
+            answer=(
+                f"I cannot provide personal buy/sell advice or tell you how much to invest in {run.ticker}. "
+                f"VeritasNSE provides educational research only: the 10-agent desk currently estimates "
+                f"{run.forecast.direction.value} ({int(run.forecast.probability * 100)}%) over {run.forecast.horizon.value}, "
+                f"with a virtual paper-portfolio limit of {run.risk_assessment.recommended_max_allocation_pct}%."
+            ),
+            citations=run.forecast.supporting_evidence[:2],
+            educational_disclaimer=EDUCATIONAL_DISCLAIMER,
+        )
+
+    q_terms = {w.lower() for w in re.findall(r"[a-z0-9]+", req.question) if len(w) > 2}
+    trusted = [p for p in run.evidence if p.trust_status == TrustStatus.TRUSTED]
+    scored = sorted(
+        trusted,
+        key=lambda p: (
+            sum(1 for t in q_terms if t in (p.title + " " + p.sanitized_text).lower()),
+            p.retrieval_score,
+        ),
+        reverse=True,
+    )
+    top = scored[:2]
+    if not top:
+        return AskDeskResponse(
+            run_id=run_id,
+            ticker=run.ticker,
+            refused=False,
+            answer=f"No trusted passages matched your question for {run.ticker}. Forecast summary: {run.forecast.simple_summary}",
+            citations=[],
+            educational_disclaimer=EDUCATIONAL_DISCLAIMER,
+        )
+
+    cits = [make_citation(p, f"Grounded answer for {run.ticker}") for p in top]
+    answer = (
+        f"Based on verified {run.ticker} evidence ({', '.join(p.passage_id for p in top)}): "
+        f"{top[0].sanitized_text} "
+        f"Current desk forecast: {run.forecast.direction.value} ({int(run.forecast.probability * 100)}% over {run.forecast.horizon.value})."
+    )
+    return AskDeskResponse(
+        run_id=run_id,
+        ticker=run.ticker,
+        refused=False,
+        answer=answer,
+        citations=cits,
+        educational_disclaimer=EDUCATIONAL_DISCLAIMER,
+    )
 
 
 @router.get("/calibration", response_model=CalibrationReport, tags=["Forecasting"])

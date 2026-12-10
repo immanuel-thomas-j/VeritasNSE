@@ -35,6 +35,12 @@ class Horizon(StrEnum):
     D90 = "90d"
 
 
+class InvestorProfile(StrEnum):
+    CONSERVATIVE = "CONSERVATIVE"
+    MODERATE = "MODERATE"
+    AGGRESSIVE = "AGGRESSIVE"
+
+
 class ShockType(StrEnum):
     REAL_SHOCK = "REAL_SHOCK"
     FAKE_SHOCK = "FAKE_SHOCK"
@@ -142,8 +148,22 @@ class RiskAssessment(BaseModel):
 class ResearchRequest(BaseModel):
     ticker: str = Field(min_length=2, max_length=24)
     horizon: Horizon = Horizon.D30
+    investor_profile: InvestorProfile = InvestorProfile.MODERATE
     query: str = Field(default="Comprehensive retail investor research", max_length=300)
     portfolio_id: str | None = None
+
+
+class AskDeskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=300)
+
+
+class AskDeskResponse(BaseModel):
+    run_id: str
+    ticker: str
+    refused: bool = False
+    answer: str
+    citations: list[CitationRef] = Field(default_factory=list)
+    educational_disclaimer: str
 
 
 class ResearchRunResult(BaseModel):

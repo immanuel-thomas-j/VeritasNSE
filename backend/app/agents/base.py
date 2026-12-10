@@ -15,9 +15,11 @@ from app.schemas import (
     CompanyInfo,
     EvidencePassage,
     Horizon,
+    InvestorProfile,
     PricePoint,
     TrustStatus,
 )
+from app.security.sanitizer import validate_llm_narrative
 
 AGENT_TOOL_ALLOWLISTS: dict[str, list[str]] = {
     "FundamentalAnalyst": ["read_filings", "compute_valuation_ratios"],
@@ -43,6 +45,7 @@ class AgentContext:
     prices: list[PricePoint]
     evidence: list[EvidencePassage]
     contradictions: list[str]
+    investor_profile: InvestorProfile = InvestorProfile.MODERATE
     analyst_outputs: list[AgentPerspective] = field(default_factory=list)
     debate_outputs: list[AgentPerspective] = field(default_factory=list)
     token_budget_remaining: int = 16000
@@ -110,7 +113,8 @@ class BaseAgent:
                     data = resp.json()
                     text = data["choices"][0]["message"]["content"].strip()
                     tokens = int(data.get("usage", {}).get("total_tokens", 200))
-                    return text or fallback_summary, tokens
+                    safe_text, _ = validate_llm_narrative(text, fallback_summary)
+                    return safe_text, tokens
             except Exception:
                 return fallback_summary, max(120, len(fallback_summary.split()))
 
@@ -133,7 +137,8 @@ class BaseAgent:
                 data = resp.json()
                 text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
                 tokens = int(data.get("usageMetadata", {}).get("totalTokenCount", 250))
-                return text or fallback_summary, tokens
+                safe_text, _ = validate_llm_narrative(text, fallback_summary)
+                return safe_text, tokens
         except Exception:
             return fallback_summary, max(120, len(fallback_summary.split()))
 

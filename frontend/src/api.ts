@@ -1,8 +1,10 @@
 import type {
+  AskDeskResponse,
   CalibrationReport,
   CompanyInfo,
   DataSourceStatusItem,
   Horizon,
+  InvestorProfile,
   PortfolioState,
   PricePoint,
   ResearchRunResult,
@@ -32,10 +34,15 @@ export const api = {
     request<CompanyInfo[]>(`/companies?q=${encodeURIComponent(q)}${refresh ? "&refresh=true" : ""}`),
   getCompanyDetail: (ticker: string) =>
     request<{ company: CompanyInfo; prices: PricePoint[] }>(`/companies/${encodeURIComponent(ticker)}`),
-  startResearch: (ticker: string, horizon: Horizon, query: string) =>
+  startResearch: (ticker: string, horizon: Horizon, query: string, investor_profile: InvestorProfile = "MODERATE") =>
     request<ResearchRunResult>("/research", {
       method: "POST",
-      body: JSON.stringify({ ticker, horizon, query }),
+      body: JSON.stringify({ ticker, horizon, query, investor_profile }),
+    }),
+  askDesk: (runId: string, question: string) =>
+    request<AskDeskResponse>(`/research/${encodeURIComponent(runId)}/ask`, {
+      method: "POST",
+      body: JSON.stringify({ question }),
     }),
   listResearchRuns: () => request<ResearchRunSummary[]>("/research"),
   getResearchRun: (runId: string) => request<ResearchRunResult>(`/research/${encodeURIComponent(runId)}`),
