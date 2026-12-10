@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test.describe("ArthaDesk AI E2E & WCAG 2.2 AA Accessibility", () => {
+test.describe("VeritasNSE E2E & WCAG 2.2 AA Accessibility", () => {
   test("Full evaluator user journey and axe-core accessibility scan", async ({ page }) => {
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
@@ -9,7 +9,7 @@ test.describe("ArthaDesk AI E2E & WCAG 2.2 AA Accessibility", () => {
     });
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /ArthaDesk AI/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /VeritasNSE/i })).toBeVisible();
 
     // 1. Accessibility scan on Dashboard (WCAG 2.0/2.1/2.2 A & AA)
     const axeDash = await new AxeBuilder({ page })

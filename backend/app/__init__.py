@@ -1,1 +1,1 @@
-"""ArthaDesk AI backend package."""
+"""VeritasNSE backend package."""

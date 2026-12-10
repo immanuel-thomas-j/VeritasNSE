@@ -16,7 +16,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 @pytest.fixture(scope="session", autouse=True)
 def configure_test_env(tmp_path_factory):
-    db_file = tmp_path_factory.mktemp("db") / "test_arthadesk.db"
+    db_file = tmp_path_factory.mktemp("db") / "test_veritasnse.db"
     os.environ["EVAL_MODE"] = "true"
     os.environ["DATABASE_PATH"] = str(db_file)
     os.environ["API_AUTH_KEY"] = "test-secret-key"

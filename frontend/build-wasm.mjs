@@ -22,7 +22,7 @@ const html = `<!doctype html>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>ArthaDesk AI — Indian Retail Research Desk</title>
+    <title>VeritasNSE — Indian Retail Research Desk</title>
     <link rel="stylesheet" href="/assets/index.css" />
   </head>
   <body>

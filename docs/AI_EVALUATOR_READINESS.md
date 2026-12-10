@@ -1,4 +1,4 @@
-# AI Evaluator Readiness Report — ArthaDesk AI (PROMPTWAVES 2026)
+# AI Evaluator Readiness Report — VeritasNSE (PROMPTWAVES 2026)
 
 This report provides verifiable, evidence-backed documentation for automated and human evaluation. All test counts, timings, and metrics below are directly observed from executions in this workspace.
 

@@ -1,4 +1,4 @@
-"""Pydantic v2 schemas for ArthaDesk AI."""
+"""Pydantic v2 schemas for VeritasNSE."""
 
 from __future__ import annotations
 

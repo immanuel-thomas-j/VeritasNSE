@@ -15,11 +15,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "ArthaDesk AI — Indian Retail Research Desk"
+    app_name: str = "VeritasNSE — Indian Retail Research Desk"
     app_version: str = "1.0.0"
     eval_mode: bool = True
-    database_path: str = str(Path(__file__).resolve().parent.parent.parent / "data" / "arthadesk.db")
-    api_auth_key: str = "arthadesk-eval-key-2026"
+    database_path: str = str(Path(__file__).resolve().parent.parent.parent / "data" / "veritasnse.db")
+    api_auth_key: str = "veritasnse-eval-key-2026"
     groq_api_key: str = ""
     groq_model: str = "llama-3.3-70b-versatile"
     gemini_api_key: str = ""

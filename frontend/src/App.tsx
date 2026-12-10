@@ -493,7 +493,7 @@ export default function App() {
             type="button"
             className="brand-btn"
             onClick={() => navigateTo("landing")}
-            aria-label="ArthaDesk AI Homepage"
+            aria-label="VeritasNSE Homepage"
           >
             <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
               <rect width="36" height="36" rx="9" fill="#0f172a" />
@@ -503,7 +503,7 @@ export default function App() {
               <path d="M9 15L17.5 9.5L26 5.5" stroke="#f8fafc" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
             <div>
-              <h1 className="brand-title">ArthaDesk AI</h1>
+              <h1 className="brand-title">VeritasNSE</h1>
               <p className="brand-sub">Indian Retail Research Desk</p>
             </div>
           </button>
@@ -659,7 +659,7 @@ export default function App() {
         )}
 
         {viewMode === "landing" && (
-          <div aria-label="ArthaDesk AI Homepage">
+          <div aria-label="VeritasNSE Homepage">
             <section className="hero-split">
               <div className="hero-main">
                 <span className="hero-eyebrow">PROMPTWAVES 2026 · Indian Retail AI Research Desk</span>

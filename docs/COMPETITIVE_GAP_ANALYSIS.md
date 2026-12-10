@@ -2,7 +2,7 @@
 
 This document maps what existing open-source financial research repositories provide versus what the **PROMPTWAVES 2026** Indian Retail Investor AI Research Desk requires.
 
-| Capability | TradingAgents | FinRAG / sec-rag | india-market-mcp / NSE-MCP | **ArthaDesk AI (Ours)** |
+| Capability | TradingAgents | FinRAG / sec-rag | india-market-mcp / NSE-MCP | **VeritasNSE (Ours)** |
 |---|---|---|---|---|
 | **Indian Market Focus (NSE/RBI/INR)** | No (US equities) | No (SEC EDGAR) | Data only, no research desk | **Yes** — NSE tickers, INR (₹), RBI macro, SEBI/exchange filings |
 | **10-Role Multi-Agent Debate** | Partial (trader/risk) | No (single RAG) | No | **Yes** — 4 Analysts + Bull/Bear/Skeptic + Judge + Risk Manager + Orchestrator |

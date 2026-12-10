@@ -1,5 +1,5 @@
 # Promptfoo Adversarial & Prompt-Injection Evaluation Configuration
-description: "ArthaDesk AI Prompt-Injection, Rumour, and Guardrail Verification"
+description: "VeritasNSE Prompt-Injection, Rumour, and Guardrail Verification"
 
 prompts:
   - "{{payload}}"

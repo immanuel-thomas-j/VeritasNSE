@@ -91,7 +91,7 @@ class MarketDataProvider:
                 import json
 
                 url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(norm)}?range=3mo&interval=1d"
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 ArthaDesk-AI/1.0"})
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 VeritasNSE-AI/1.0"})
                 with urllib.request.urlopen(req, timeout=5.0) as resp:
                     payload = json.loads(resp.read().decode("utf-8"))
                 res = payload["chart"]["result"][0]
@@ -139,7 +139,7 @@ class MarketDataProvider:
         url = f"https://news.google.com/rss/search?q={q}&hl=en-IN&gl=IN&ceid=IN:en"
         items: list[dict] = []
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "ArthaDesk-AI/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "VeritasNSE-AI/1.0"})
             with urllib.request.urlopen(req, timeout=3.5) as resp:
                 xml_bytes = resp.read()
             root = ET.fromstring(xml_bytes)

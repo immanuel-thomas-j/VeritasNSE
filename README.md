@@ -1,4 +1,4 @@
-# ArthaDesk AI — Autonomous AI Research Desk for Indian Retail Investors
+# VeritasNSE — Autonomous AI Research Desk for Indian Retail Investors
 
 > **PROMPTWAVES 2026 by jsmyn.labs** — Built for verifiable functionality, security, deterministic evaluation, and WCAG 2.2 AA accessibility.
 
@@ -47,8 +47,8 @@ By default, `EVAL_MODE=true` is enabled. It runs the **real** Python multi-agent
 | Variable | Default | Description |
 |---|---|---|
 | `EVAL_MODE` | `true` | `true` for deterministic fixtures; `false` for live `yfinance`/Gemini |
-| `DATABASE_PATH` | `./data/arthadesk.db` | SQLite database file path |
-| `API_AUTH_KEY` | `arthadesk-eval-key-2026` | API key (`X-API-Key` or Bearer) for protected endpoints |
+| `DATABASE_PATH` | `./data/veritasnse.db` | SQLite database file path |
+| `API_AUTH_KEY` | `veritasnse-eval-key-2026` | API key (`X-API-Key` or Bearer) for protected endpoints |
 | `GEMINI_API_KEY` | `""` | Optional Gemini API key for live LLM reasoning |
 | `AGENT_TIMEOUT_SECONDS` | `12.0` | Per-agent timeout guardrail |
 | `MAX_TOKEN_BUDGET_PER_RUN` | `16000` | Token budget per research run |

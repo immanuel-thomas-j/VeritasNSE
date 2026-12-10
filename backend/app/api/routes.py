@@ -1,4 +1,4 @@
-"""REST API endpoints for ArthaDesk AI."""
+"""REST API endpoints for VeritasNSE."""
 
 from __future__ import annotations
 

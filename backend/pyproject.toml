@@ -1,5 +1,5 @@
 [project]
-name = "arthadesk-ai"
+name = "veritasnse-ai"
 version = "1.0.0"
 description = "Autonomous AI Research Desk for Indian Retail Investors (PROMPTWAVES 2026)"
 requires-python = ">=3.11"

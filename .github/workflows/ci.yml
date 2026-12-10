@@ -1,4 +1,4 @@
-name: ArthaDesk AI Quality Pipeline
+name: VeritasNSE Quality Pipeline
 
 on:
   push:
