@@ -8,7 +8,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 
 from app.agents.orchestrator import orchestrator
-from app.db.database import db_session
+from app.db.database import db_session, log_audit_event
 from app.fixtures.indian_market import SHOCK_TEMPLATES
 from app.forecasting.calibration import evaluate_out_of_sample_calibration
 from app.portfolio.engine import portfolio_engine
@@ -133,6 +133,30 @@ def execute_paper_trade(portfolio_id: str, req: PaperTradeRequest) -> PortfolioS
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.post("/portfolios/{portfolio_id}/reset", response_model=PortfolioState, tags=["Portfolio"])
+def reset_portfolio(portfolio_id: str) -> PortfolioState:
+    try:
+        return portfolio_engine.reset_portfolio(portfolio_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.delete("/research", tags=["Research"])
+def clear_research_history() -> dict[str, str]:
+    with db_session() as conn:
+        conn.execute("DELETE FROM research_runs")
+    log_audit_event("RESEARCH_HISTORY_CLEARED", "API", "INFO", {})
+    return {"status": "cleared"}
+
+
+@router.delete("/shocks", tags=["Market Shock"])
+def clear_shock_history() -> dict[str, str]:
+    with db_session() as conn:
+        conn.execute("DELETE FROM market_shocks")
+    log_audit_event("SHOCK_HISTORY_CLEARED", "API", "INFO", {})
+    return {"status": "cleared"}
 
 
 @router.get("/shocks/templates", tags=["Market Shock"])

@@ -480,6 +480,47 @@ export default function App() {
     }
   }
 
+  async function handleResetPortfolio() {
+    if (!activePortfolio) return;
+    setErrorMsg(null);
+    try {
+      const updated = await api.resetPortfolio(activePortfolio.portfolio_id);
+      setPortfolios((prev) => prev.map((p) => (p.portfolio_id === updated.portfolio_id ? updated : p)));
+      pushToast(`Cleared & reset "${updated.name}" to ₹10,00,000`, "success");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Reset failed";
+      setErrorMsg(msg);
+      pushToast(msg, "error");
+    }
+  }
+
+  async function handleClearResearchHistory() {
+    setErrorMsg(null);
+    try {
+      await api.clearResearchHistory();
+      setHistory([]);
+      setCurrentRun(null);
+      pushToast("Research history cleared", "info");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to clear history";
+      setErrorMsg(msg);
+      pushToast(msg, "error");
+    }
+  }
+
+  async function handleClearShockHistory() {
+    setErrorMsg(null);
+    try {
+      await api.clearShockHistory();
+      setShocks([]);
+      pushToast("Market Shock history cleared", "info");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to clear shocks";
+      setErrorMsg(msg);
+      pushToast(msg, "error");
+    }
+  }
+
   const activePortfolio = portfolios.find((p) => p.portfolio_id === selectedPortfolioId) || portfolios[0] || null;
 
   const a11yClasses = [
@@ -1399,23 +1440,32 @@ export default function App() {
                 <div className="card">
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem", marginBottom: "0.75rem" }}>
                     <h3 style={{ margin: 0 }}>{activePortfolio.name}</h3>
-                    {portfolios.length > 1 && (
-                      <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                        <label htmlFor="pf-switcher" style={{ margin: 0 }}>Switch Portfolio:</label>
-                        <select
-                          id="pf-switcher"
-                          value={activePortfolio.portfolio_id}
-                          onChange={(e) => setSelectedPortfolioId(e.target.value)}
-                          style={{ width: "auto", minWidth: "200px" }}
-                        >
-                          {portfolios.map((p) => (
-                            <option key={p.portfolio_id} value={p.portfolio_id}>
-                              {p.name} (₹{p.total_value_inr.toLocaleString("en-IN")})
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    )}
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                      {portfolios.length > 1 && (
+                        <>
+                          <label htmlFor="pf-switcher" style={{ margin: 0 }}>Switch:</label>
+                          <select
+                            id="pf-switcher"
+                            value={activePortfolio.portfolio_id}
+                            onChange={(e) => setSelectedPortfolioId(e.target.value)}
+                            style={{ width: "auto", minWidth: "200px" }}
+                          >
+                            {portfolios.map((p) => (
+                              <option key={p.portfolio_id} value={p.portfolio_id}>
+                                {p.name} (₹{p.total_value_inr.toLocaleString("en-IN")})
+                              </option>
+                            ))}
+                          </select>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => void handleResetPortfolio()}
+                      >
+                        Clear / Reset Portfolio
+                      </button>
+                    </div>
                   </div>
                   <p>
                     Cash: <strong>₹{activePortfolio.cash_inr.toLocaleString("en-IN")}</strong> · Invested:{" "}
@@ -1557,7 +1607,14 @@ export default function App() {
 
         {viewMode === "terminal" && activeTab === "shock" && (
           <section aria-labelledby="shock-heading">
-            <h2 id="shock-heading">Live Market Shock Lab (Synthetic Scenario Testing)</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
+              <h2 id="shock-heading" style={{ margin: 0 }}>Live Market Shock Lab (Synthetic Scenario Testing)</h2>
+              {shocks.length > 0 && (
+                <button type="button" className="btn btn-secondary" onClick={() => void handleClearShockHistory()}>
+                  Clear Shock History
+                </button>
+              )}
+            </div>
             <div className="card">
               <h3>Quick Load Evaluator Scenarios</h3>
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
@@ -1656,7 +1713,14 @@ export default function App() {
 
         {viewMode === "terminal" && activeTab === "history" && (
           <section aria-labelledby="hist-heading">
-            <h2 id="hist-heading">Research Run History</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
+              <h2 id="hist-heading" style={{ margin: 0 }}>Research Run History</h2>
+              {history.length > 0 && (
+                <button type="button" className="btn btn-secondary" onClick={() => void handleClearResearchHistory()}>
+                  Clear History
+                </button>
+              )}
+            </div>
             <div className="card">
               <table>
                 <thead>

@@ -51,6 +51,14 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ ticker, side, quantity, rationale }),
     }),
+  resetPortfolio: (portfolioId: string) =>
+    request<PortfolioState>(`/portfolios/${encodeURIComponent(portfolioId)}/reset`, {
+      method: "POST",
+    }),
+  clearResearchHistory: () =>
+    request<{ status: string }>("/research", { method: "DELETE" }),
+  clearShockHistory: () =>
+    request<{ status: string }>("/shocks", { method: "DELETE" }),
   getShockTemplates: () => request<ShockTemplate[]>("/shocks/templates"),
   listShocks: () => request<ShockComparisonResult[]>("/shocks"),
   injectShock: (payload: {

@@ -63,3 +63,10 @@ def test_paper_portfolio_lifecycle_and_limits(client):
         json={"ticker": "TATAMOTORS.NS", "side": "SELL", "quantity": 9999, "rationale": "Invalid"},
     )
     assert bad_sell.status_code == 400
+
+    # Reset portfolio clears holdings & transactions and restores cash
+    rst = client.post(f"/api/v1/portfolios/{pid}/reset")
+    assert rst.status_code == 200
+    assert rst.json()["holdings"] == []
+    assert rst.json()["transactions"] == []
+    assert rst.json()["cash_inr"] == 1000000.0

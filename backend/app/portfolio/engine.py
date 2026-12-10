@@ -119,6 +119,21 @@ class PaperPortfolioEngine:
         )
         return self.get_portfolio(portfolio_id)
 
+    def reset_portfolio(self, portfolio_id: str, cash_inr: float = 1000000.0) -> PortfolioState:
+        """Clear holdings and transactions for a virtual paper portfolio and reset cash."""
+        with db_session() as conn:
+            pf = conn.execute("SELECT * FROM portfolios WHERE portfolio_id = ?", (portfolio_id,)).fetchone()
+            if not pf:
+                raise KeyError(f"Portfolio '{portfolio_id}' not found.")
+            conn.execute("DELETE FROM holdings WHERE portfolio_id = ?", (portfolio_id,))
+            conn.execute("DELETE FROM transactions WHERE portfolio_id = ?", (portfolio_id,))
+            conn.execute(
+                "UPDATE portfolios SET cash_inr = ?, realised_pnl_inr = 0.0 WHERE portfolio_id = ?",
+                (round(cash_inr, 2), portfolio_id),
+            )
+        log_audit_event("PORTFOLIO_RESET", "PaperPortfolioEngine", "INFO", {"portfolio_id": portfolio_id, "cash_inr": cash_inr})
+        return self.get_portfolio(portfolio_id)
+
     def get_portfolio(self, portfolio_id: str) -> PortfolioState:
         with db_session() as conn:
             pf = conn.execute("SELECT * FROM portfolios WHERE portfolio_id = ?", (portfolio_id,)).fetchone()
