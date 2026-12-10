@@ -27,19 +27,19 @@ class MarketDataProvider:
         self._news_cache: dict[str, tuple[float, list[dict]]] = {}
         self._cache_ttl_sec = 180.0
 
-    def list_companies(self) -> list[CompanyInfo]:
+    def list_companies(self, force_refresh: bool = False) -> list[CompanyInfo]:
         settings = get_settings()
         tickers = list(FIXTURE_COMPANIES.keys())
         if settings.eval_mode:
             return [get_fixture_company(t) for t in tickers]
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-            return list(pool.map(self.get_company, tickers))
+            return list(pool.map(lambda t: self.get_company(t, force_refresh=force_refresh), tickers))
 
-    def search_companies(self, query: str) -> list[CompanyInfo]:
+    def search_companies(self, query: str, force_refresh: bool = False) -> list[CompanyInfo]:
         q = query.strip().upper()
         if not q:
-            return self.list_companies()
+            return self.list_companies(force_refresh=force_refresh)
         matched = [
             ticker
             for ticker, meta in FIXTURE_COMPANIES.items()
@@ -48,9 +48,9 @@ class MarketDataProvider:
         if get_settings().eval_mode:
             return [get_fixture_company(t) for t in matched]
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-            return list(pool.map(self.get_company, matched))
+            return list(pool.map(lambda t: self.get_company(t, force_refresh=force_refresh), matched))
 
-    def get_company(self, ticker: str) -> CompanyInfo:
+    def get_company(self, ticker: str, force_refresh: bool = False) -> CompanyInfo:
         norm = self.normalize_ticker(ticker)
         if norm not in FIXTURE_COMPANIES:
             raise KeyError(f"Unsupported ticker '{ticker}'. Supported NSE tickers: {list(FIXTURE_COMPANIES.keys())}")
@@ -60,7 +60,7 @@ class MarketDataProvider:
 
         base = get_fixture_company(norm)
         try:
-            prices, status = self.get_price_history(norm)
+            prices, status = self.get_price_history(norm, force_refresh=force_refresh)
             if len(prices) >= 2:
                 curr = prices[-1].close
                 prev = prices[-2].close
@@ -73,7 +73,9 @@ class MarketDataProvider:
         except Exception:
             return base
 
-    def get_price_history(self, ticker: str, days: int = 60) -> tuple[list[PricePoint], DataFreshnessStatus]:
+    def get_price_history(
+        self, ticker: str, days: int = 60, force_refresh: bool = False
+    ) -> tuple[list[PricePoint], DataFreshnessStatus]:
         norm = self.normalize_ticker(ticker)
         if norm not in FIXTURE_COMPANIES:
             raise KeyError(f"Unsupported ticker '{ticker}'")
@@ -83,7 +85,7 @@ class MarketDataProvider:
 
         now = time.monotonic()
         cached = self._price_cache.get(norm)
-        if cached and (now - cached[0]) < self._cache_ttl_sec:
+        if not force_refresh and cached and (now - cached[0]) < self._cache_ttl_sec:
             return cached[1][-days:], cached[2]
 
         for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):

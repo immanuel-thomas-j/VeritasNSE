@@ -218,6 +218,7 @@ export default function App() {
   );
 
   const [initialLoading, setInitialLoading] = useState(true);
+  const [refreshingQuotes, setRefreshingQuotes] = useState(false);
   const [pricesLoading, setPricesLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -288,10 +289,11 @@ export default function App() {
     }, 180);
   }
 
-  async function refreshCore() {
+  async function refreshCore(forceRefresh = false) {
+    if (forceRefresh) setRefreshingQuotes(true);
     try {
       const [comps, runs, cal, pfs, srcs, shks, tpls] = await Promise.all([
-        api.searchCompanies(searchQuery),
+        api.searchCompanies(searchQuery, forceRefresh),
         api.listResearchRuns(),
         api.getCalibration(),
         api.listPortfolios(),
@@ -316,10 +318,17 @@ export default function App() {
       setSources(srcs);
       setShocks(shks);
       setShockTemplates(tpls);
+      if (forceRefresh) {
+        const liveCount = comps.filter((c) => c.data_status === "LIVE").length;
+        pushToast(`Refreshed quotes (${liveCount}/${comps.length} LIVE)`, "success");
+      }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to load dashboard data");
+      const msg = err instanceof Error ? err.message : "Failed to load dashboard data";
+      setErrorMsg(msg);
+      if (forceRefresh) pushToast(msg, "error");
     } finally {
       setInitialLoading(false);
+      if (forceRefresh) setRefreshingQuotes(false);
     }
   }
 
@@ -798,9 +807,11 @@ export default function App() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => void refreshCore()}
+                  disabled={refreshingQuotes}
+                  onClick={() => void refreshCore(true)}
                 >
-                  Refresh Live Quotes
+                  {refreshingQuotes ? <span className="spinner" style={{ borderColor: "rgba(15,23,42,0.2)", borderTopColor: "#0f766e" }} /> : null}
+                  {refreshingQuotes ? "Refreshing..." : "Refresh Live Quotes"}
                 </button>
               </div>
               <div className="grid-3" aria-busy={initialLoading}>

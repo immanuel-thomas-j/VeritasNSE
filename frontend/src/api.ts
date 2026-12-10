@@ -28,7 +28,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => fetch("/health").then((r) => r.json()),
-  searchCompanies: (q = "") => request<CompanyInfo[]>(`/companies?q=${encodeURIComponent(q)}`),
+  searchCompanies: (q = "", refresh = false) =>
+    request<CompanyInfo[]>(`/companies?q=${encodeURIComponent(q)}${refresh ? "&refresh=true" : ""}`),
   getCompanyDetail: (ticker: string) =>
     request<{ company: CompanyInfo; prices: PricePoint[] }>(`/companies/${encodeURIComponent(ticker)}`),
   startResearch: (ticker: string, horizon: Horizon, query: string) =>

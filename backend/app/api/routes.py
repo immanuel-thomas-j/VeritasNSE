@@ -40,8 +40,11 @@ router = APIRouter(prefix="/api/v1", dependencies=[Depends(enforce_rate_limit)])
 
 
 @router.get("/companies", response_model=list[CompanyInfo], tags=["Companies"])
-def search_companies(q: str = Query(default="", max_length=60)) -> list[CompanyInfo]:
-    return market_provider.search_companies(q)
+def search_companies(
+    q: str = Query(default="", max_length=60),
+    refresh: bool = Query(default=False),
+) -> list[CompanyInfo]:
+    return market_provider.search_companies(q, force_refresh=refresh)
 
 
 @router.get("/companies/{ticker}", tags=["Companies"])
