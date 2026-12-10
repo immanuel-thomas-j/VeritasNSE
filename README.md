@@ -81,7 +81,7 @@ Millions of first-time retail investors in India make decisions based on Telegra
 
 ### 1. Clone & Configure Environment
 ```powershell
-git clone https://github.com/<your-username>/VeritasNSE.git
+git clone https://github.com/immanuel-thomas-j/VeritasNSE.git
 cd VeritasNSE
 copy .env.example .env
 ```
